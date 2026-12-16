@@ -9,13 +9,14 @@ use crate::state::AppState;
 
 #[derive(Serialize)]
 struct Player {
-  name: String
+  name: String,
+  player_id: i32
 }
 
-pub async fn get_users(
+pub async fn get_players(
     State(state): State<AppState>,
 ) -> impl IntoResponse  {
-  match sqlx::query_as!(Player, "SELECT name FROM players")
+  match sqlx::query_as!(Player, "SELECT name, player_id FROM players")
   .fetch_all(&state.db_conn)
   .await
   {
