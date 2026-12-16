@@ -1,25 +1,21 @@
 import { PLAYER_KEYS, type Player } from "./api.js";
+import { htmlTable } from "./html_table.js";
+
+const playerResultsArea = document.querySelector<HTMLDivElement>('.player-results-area');
+
+if (playerResultsArea == null) {
+  throw new Error("querySelector failed, .player-results-area");
+}
+
+playerResultsArea.textContent = "Loading...";
 
 fetch("/users")
 .then(res => res.json())
 .then((json: Player[]) => {
-  const tableBody = document.createElement('tbody');
-
-  for (const player of json) {
-    const row = document.createElement('tr');
-    row.className = "data-table-entry";
-  
-    for (const key of PLAYER_KEYS) {
-      const field = document.createElement('td');
-      field.textContent = player[key];
-  
-      row.appendChild(field);
-    }
-
-    tableBody.appendChild(row);
-  }
-
-  const table = document.querySelector('.player-results-area .data-table');
-
-  table?.appendChild(tableBody);
+  playerResultsArea.textContent = null;
+  playerResultsArea.append(htmlTable([{ field: 'name', display: 'Name' }], json))
+})
+.catch(e => {
+  const message = Error.isError(e) ? e.message : "unknown";
+  playerResultsArea.textContent = `Failed to GET /users (${message})`
 });
