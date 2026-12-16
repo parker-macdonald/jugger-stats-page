@@ -3,6 +3,7 @@ mod auth;
 mod sign_in;
 mod user_creation;
 mod user_data;
+mod users;
 
 use axum::{
     Router,
@@ -16,6 +17,8 @@ use crate::{
 };
 use user_creation::create_user;
 use user_data::get_basic_user_data;
+use users::get_users;
+
 pub fn create_routers(state: AppState) -> Router {
     let admin_routes = make_admin_routes(state.clone());
 
@@ -31,6 +34,7 @@ pub fn create_routers(state: AppState) -> Router {
         .route("/create_user", post(create_user))
         .route("/change_user_description", post(change_description))
         .route("/basic_data/{username}", get(get_basic_user_data))
+        .route("/users", get(get_users))
         .with_state(state)
         .merge(admin_routes)
 }
